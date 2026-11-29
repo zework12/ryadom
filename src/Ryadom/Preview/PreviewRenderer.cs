@@ -18,6 +18,9 @@ public static class PreviewRenderer
 {
     private const string Viewer = "Миша";
     private const string Peer = "НОУТБУК-ДОМ";
+    // Номер версии — настоящий, чтобы снимки для сайта и README совпадали с выпуском.
+    private static string Current => Net.Updater.Current.ToString(3);
+    private static string Older => new Version(Net.Updater.Current.Major, Net.Updater.Current.Minor, 0).ToString(3);
 
     public static void Render(string dir)
     {
@@ -122,8 +125,8 @@ public static class PreviewRenderer
         {
             State = state,
             IsInstalled = installed,
-            InstalledVersion = installed ? "1.1.3" : null,
-            ThisVersion = "1.2.0",
+            InstalledVersion = installed ? Older : null,
+            ThisVersion = Current,
             StatusText = "Устанавливаем…",
             ErrorText = "Не удалось записать файлы программы. Закройте «Рядом», если оно открыто, и попробуйте ещё раз.",
         };
@@ -187,7 +190,7 @@ public static class PreviewRenderer
     /// <summary>Главное окно без самого окна: то же содержимое, что показывает MainWindow.</summary>
     private static Shot Shell(object page, double width, double height, double scale = 1.0, bool maximized = false, bool fullscreen = false)
     {
-        var shell = new MainShell { DataContext = new MainViewModel(page) { Version = "1.0.0" } };
+        var shell = new MainShell { DataContext = new MainViewModel(page) { Version = Current } };
         shell.SetPage(page);
         if (fullscreen) shell.SetFullscreen(true);
         else shell.SetMaximized(maximized, default);
