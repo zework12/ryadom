@@ -39,10 +39,15 @@
     <!-- agent-desktop (Apache-2.0) для управления вторым ноутбуком по дереву доступности. -->
     <EmbeddedResource Include="..\..\tools\agent-desktop\agent-desktop-win32-x64.exe" LogicalName="agent-desktop.exe" Condition="Exists('..\..\tools\agent-desktop\agent-desktop-win32-x64.exe')" />
   </ItemGroup>
+  <PropertyGroup>
+    <!-- Общие инструменты: RYADOM_TOOLS из окружения (его ставят build-check.sh и publish.sh), иначе ../tools рядом с проектом. -->
+    <RyadomTools Condition="'$(RYADOM_TOOLS)' != ''">$(RYADOM_TOOLS)</RyadomTools>
+    <RyadomTools Condition="'$(RyadomTools)' == ''">$(MSBuildThisFileDirectory)..\..\..\tools</RyadomTools>
+  </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Ryadom.Proto\Ryadom.Proto.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="..\..\..\tools\livekit-ffi\livekit_ffi.dll" Link="livekit_ffi.dll" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="$(RyadomTools)\livekit-ffi\livekit_ffi.dll" Link="livekit_ffi.dll" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

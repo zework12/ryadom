@@ -4,7 +4,14 @@
 # ./publish.sh upload   — собрать и выложить (Ryadom.exe, version.json, страница)
 set -e
 cd "$(dirname "$0")"
-DOTNET=${DOTNET:-$( [ -x ../tools/dotnet/dotnet.exe ] && echo ../tools/dotnet/dotnet.exe || echo dotnet )}
+# Где лежат общие инструменты (.NET SDK, livekit-ffi): по умолчанию ../tools рядом с проектом,
+# иначе — RYADOM_TOOLS (можно записать в local.env, он не в репозитории).
+ROOT=$(cd "$(dirname "$0")" && pwd)
+[ -f "$ROOT/local.env" ] && . "$ROOT/local.env"
+TOOLS=${RYADOM_TOOLS:-$ROOT/../tools}
+command -v cygpath >/dev/null && RYADOM_TOOLS=$(cygpath -w "$TOOLS") || RYADOM_TOOLS=$TOOLS
+export RYADOM_TOOLS
+DOTNET=${DOTNET:-$( [ -x "$TOOLS/dotnet/dotnet.exe" ] && echo "$TOOLS/dotnet/dotnet.exe" || echo dotnet )}
 rm -rf dist && mkdir -p dist
 "$DOTNET" publish src/Ryadom/Ryadom.csproj -nologo -v q -c Release -r win-x64 --self-contained \
   -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true \
