@@ -47,7 +47,7 @@
                 <DropShadowEffect Color="#000000" BlurRadius="20" ShadowDepth="6" Direction="270" Opacity="0.4" />
             </Border.Effect>
         </Border>
-        <Border x:Name="Body" CornerRadius="24" Height="48" Background="#1D2026" BorderBrush="#19C39A" BorderThickness="1.5"
+        <Border x:Name="Body" CornerRadius="24" Height="48" Background="#1D2026" BorderBrush="#19C39A" BorderThickness="1"
                 Padding="18,0,8,0">
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                 <Grid Width="10" Height="10" VerticalAlignment="Center">
@@ -59,7 +59,7 @@
                     <Ellipse Fill="#19C39A" />
                 </Grid>
                 <TextBlock Text="Вашим компьютером управляет" Margin="12,0,0,1" VerticalAlignment="Center" />
-                <TextBlock Text="{Binding ViewerName, TargetNullValue=помощник}" FontWeight="SemiBold" Margin="5,0,0,1" MaxWidth="200"
+                <TextBlock Text="{Binding ViewerName, TargetNullValue=помощник}" FontWeight="SemiBold" Margin="4,0,0,1" MaxWidth="200"
                            TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                 <TextBlock Text="·" Margin="8,0,8,1" VerticalAlignment="Center" Foreground="#8A93A0" />
                 <TextBlock Text="{Binding DurationText}" MinWidth="40" Margin="0,0,0,1" VerticalAlignment="Center" Foreground="#B4BBC7"

@@ -11,7 +11,7 @@
             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="32,0,32,32" MaxWidth="520"
                         Visibility="{Binding IsInstalled, Converter={StaticResource Vis}, ConverterParameter=!}">
                 <Image Source="{StaticResource Logo}" Width="72" Height="72" HorizontalAlignment="Center" />
-                <TextBlock Text="Рядом" FontSize="36" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,12,0,0" />
+                <TextBlock Text="Рядом" FontSize="36" HorizontalAlignment="Center" Margin="0,12,0,0" />
                 <TextBlock Text="Близкий человек видит ваш экран и помогает, как будто сидит рядом." Style="{StaticResource Text.Sub}"
                            MaxWidth="400" Margin="0,8,0,0" />
                 <Button Style="{StaticResource Btn.Primary.Large}" Command="{Binding InstallCommand}" Content="Установить" IsDefault="True"

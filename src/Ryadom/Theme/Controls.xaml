@@ -32,7 +32,6 @@
     </Style>
     <Style x:Key="Text.Label" TargetType="TextBlock">
         <Setter Property="FontSize" Value="14" />
-        <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Foreground" Value="{DynamicResource B.Text2}" />
     </Style>
     <Style x:Key="Text.Caption" TargetType="TextBlock">
@@ -264,12 +263,11 @@
                         </Border>
                         <Border x:Name="bd" CornerRadius="16" Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" SnapsToDevicePixels="True" />
-                        <Border x:Name="ring" CornerRadius="16" BorderBrush="{DynamicResource B.Accent}" BorderThickness="2" Opacity="0" SnapsToDevicePixels="True" />
                         <ContentPresenter Margin="{TemplateBinding Padding}" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="ring" Property="Opacity" Value="1" />
+                            <Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource B.BorderStrong}" />
                             <Setter TargetName="shadow" Property="Opacity" Value="1" />
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
@@ -356,7 +354,6 @@
     <Style x:Key="Btn.ToolDanger" TargetType="ButtonBase" BasedOn="{StaticResource Btn.Tool}">
         <Setter Property="Background" Value="{DynamicResource B.DangerSoft}" />
         <Setter Property="Foreground" Value="{DynamicResource B.DangerText}" />
-        <Setter Property="FontWeight" Value="SemiBold" />
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
                 <Setter Property="Background" Value="{DynamicResource B.DangerSoftHover}" />
@@ -501,7 +498,6 @@
     <Style x:Key="Input.Code" TargetType="TextBox" BasedOn="{StaticResource Input}">
         <Setter Property="Height" Value="76" />
         <Setter Property="FontSize" Value="36" />
-        <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="TextAlignment" Value="Center" />
         <Setter Property="HorizontalContentAlignment" Value="Center" />
         <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
@@ -638,7 +634,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ToolTip">
-                    <Border Background="#2B3038" BorderBrush="#414854" BorderThickness="1" CornerRadius="6" Padding="8,5" SnapsToDevicePixels="True">
+                    <Border Background="#2B3038" BorderBrush="#414854" BorderThickness="1" CornerRadius="6" Padding="8,4" SnapsToDevicePixels="True">
                         <ContentPresenter />
                     </Border>
                 </ControlTemplate>

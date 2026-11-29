@@ -24,7 +24,7 @@
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
                 <Control Style="{StaticResource Spinner}" Width="16" Height="16" VerticalAlignment="Center"
                          Foreground="{DynamicResource B.WarnText}" BorderBrush="#33808080" />
-                <TextBlock Text="Связь прервалась, восстанавливаем…" FontSize="14" FontWeight="SemiBold" Margin="10,0,0,1" VerticalAlignment="Center"
+                <TextBlock Text="Связь прервалась, восстанавливаем…" FontSize="14" Margin="10,0,0,1" VerticalAlignment="Center"
                            Foreground="{DynamicResource B.WarnText}" />
             </StackPanel>
         </Border>
@@ -45,7 +45,7 @@
                     </Style>
                 </StackPanel.Style>
                 <Control Style="{StaticResource Spinner}" Width="40" Height="40" />
-                <TextBlock Text="Ждём картинку…" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,20,0,0"
+                <TextBlock Text="Ждём картинку…" FontSize="20" HorizontalAlignment="Center" Margin="0,20,0,0"
                            Foreground="{DynamicResource B.Text}" />
                 <TextBlock Text="Экран появится через пару секунд" FontSize="14" HorizontalAlignment="Center" Margin="0,4,0,0"
                            Foreground="{DynamicResource B.Text3}" />

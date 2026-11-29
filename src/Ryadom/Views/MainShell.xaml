@@ -17,7 +17,7 @@
             <Grid x:Name="TitleBar" Height="40" Background="{DynamicResource B.TitleBar}">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0" IsHitTestVisible="False">
                     <Image Source="{StaticResource Logo}" Width="18" Height="18" />
-                    <TextBlock Text="Рядом" FontSize="13" FontWeight="SemiBold" Margin="8,0,0,1" VerticalAlignment="Center"
+                    <TextBlock Text="Рядом" FontSize="13" Margin="8,0,0,1" VerticalAlignment="Center"
                                Foreground="{DynamicResource B.Text2}" />
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">

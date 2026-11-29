@@ -19,10 +19,7 @@
     <Geometry x:Key="Icon.Refresh">M21,4 V9 H16 M20.5,9 A9,9 0 1 0 21,13.5</Geometry>
 
     <!-- Знак приложения: двое рядом — один «я», второй «тот, кто рядом». -->
-    <LinearGradientBrush x:Key="Logo.Back" StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#1DAE91" Offset="0" />
-        <GradientStop Color="#0A6657" Offset="1" />
-    </LinearGradientBrush>
+    <SolidColorBrush x:Key="Logo.Back" Color="#128A73" />
     <DrawingGroup x:Key="Logo.Drawing">
         <GeometryDrawing Brush="{StaticResource Logo.Back}">
             <GeometryDrawing.Geometry>

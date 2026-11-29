@@ -29,7 +29,7 @@
         <!-- Слева: кому помогаем и настройки картинки -->
         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
             <t:IconView Data="{StaticResource Icon.Monitor}" Width="16" Height="16" VerticalAlignment="Center" Foreground="{DynamicResource B.Text3}" />
-            <TextBlock x:Name="PeerText" Text="{Binding PeerName}" FontSize="13" FontWeight="SemiBold" Margin="8,0,0,1" MaxWidth="200"
+            <TextBlock x:Name="PeerText" Text="{Binding PeerName}" FontSize="13" Margin="8,0,0,1" MaxWidth="200"
                        TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip="{Binding PeerName}" />
             <Rectangle Width="1" Height="20" Margin="12,0" Fill="{DynamicResource B.Border}" />
 
@@ -117,10 +117,10 @@
                 <StackPanel.ToolTip>
                     <ToolTip>
                         <StackPanel>
-                            <TextBlock FontWeight="SemiBold" Text="Отличная связь" Visibility="{Binding Quality, Converter={StaticResource EqVis}, ConverterParameter=Excellent}" />
-                            <TextBlock FontWeight="SemiBold" Text="Хорошая связь" Visibility="{Binding Quality, Converter={StaticResource EqVis}, ConverterParameter=Good}" />
-                            <TextBlock FontWeight="SemiBold" Text="Слабая связь" Visibility="{Binding Quality, Converter={StaticResource EqVis}, ConverterParameter=Poor}" />
-                            <TextBlock FontWeight="SemiBold" Text="Нет связи" Visibility="{Binding Quality, Converter={StaticResource EqVis}, ConverterParameter=Lost}" />
+                            <TextBlock Text="Отличная связь" Visibility="{Binding Quality, Converter={StaticResource EqVis}, ConverterParameter=Excellent}" />
+                            <TextBlock Text="Хорошая связь" Visibility="{Binding Quality, Converter={StaticResource EqVis}, ConverterParameter=Good}" />
+                            <TextBlock Text="Слабая связь" Visibility="{Binding Quality, Converter={StaticResource EqVis}, ConverterParameter=Poor}" />
+                            <TextBlock Text="Нет связи" Visibility="{Binding Quality, Converter={StaticResource EqVis}, ConverterParameter=Lost}" />
                             <TextBlock Margin="0,2,0,0">
                                 <Run Text="{Binding ActualFps, Mode=OneWay, StringFormat='{}{0:0} кадров в секунду'}" /><LineBreak />
                                 <Run Text="{Binding PingMs, Mode=OneWay, StringFormat='задержка {0} мс'}" /><LineBreak />

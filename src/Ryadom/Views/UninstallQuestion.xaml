@@ -17,7 +17,7 @@
                     <Border Width="56" Height="56" CornerRadius="28" Background="{DynamicResource B.DangerSoft}" HorizontalAlignment="Center">
                         <t:IconView Data="{StaticResource Icon.Trash}" Width="26" Height="26" Stroke="2" Foreground="{DynamicResource B.DangerText}" />
                     </Border>
-                    <TextBlock Text="Удалить «Рядом» с этого компьютера?" FontSize="22" FontWeight="SemiBold" LineHeight="30"
+                    <TextBlock Text="Удалить «Рядом» с этого компьютера?" FontSize="22" LineHeight="30"
                                TextWrapping="Wrap" TextAlignment="Center" Margin="0,20,0,0" />
                     <TextBlock Text="Ярлыки и программа будут удалены. Скачать снова можно в любой момент."
                                Style="{StaticResource Text.Sub}" Margin="0,8,0,0" />
