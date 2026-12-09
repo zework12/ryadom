@@ -126,6 +126,8 @@ internal static unsafe class FfiClient
         FfiEvent.MessageOneofCase.CaptureAudioFrame => ev.CaptureAudioFrame.AsyncId,
         FfiEvent.MessageOneofCase.GetStats => ev.GetStats.AsyncId,
         FfiEvent.MessageOneofCase.PublishData => ev.PublishData.AsyncId,
+        FfiEvent.MessageOneofCase.SendFile => ev.SendFile.AsyncId,
+        FfiEvent.MessageOneofCase.ByteStreamReaderWriteToFile => ev.ByteStreamReaderWriteToFile.AsyncId,
         _ => null,
     };
 }

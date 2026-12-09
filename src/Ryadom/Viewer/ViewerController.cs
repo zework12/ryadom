@@ -30,6 +30,8 @@ public sealed class ViewerController : IAsyncDisposable, IAgentTarget
     private VideoView? _video;
     private KeyboardGrab? _keyboard;
     private ClipboardSync? _clipboard;
+    private FileTransfer? _files;
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<long, TaskCompletionSource<Control>> _asks = new();
     private AgentServer? _agent;
     private readonly System.Collections.Concurrent.ConcurrentDictionary<long, (TaskCompletionSource<string> Done, Dictionary<int, string> Parts)> _adPending = new();
     private long _adNext;
@@ -181,6 +183,11 @@ public sealed class ViewerController : IAsyncDisposable, IAgentTarget
             }
             return;
         }
+        if (message.T is "fileget" or "fileput" && message.Id is { } askId && _asks.TryRemove(askId, out var ask))
+        {
+            ask.TrySetResult(message);
+            return;
+        }
         if (message.T == "pong" && message.Id is { } sent)
         {
             var rtt = (int)(_clock.ElapsedMilliseconds - sent);
@@ -255,6 +262,9 @@ public sealed class ViewerController : IAsyncDisposable, IAgentTarget
             _room?.SendControl(new Control { T = "clip", Text = text }, _host);
             Notify("Скопированный текст передан");
         });
+        _files = new FileTransfer(_room, () => _host, Notify);
+        _session.FetchFilesCommand.Bind(_ => _ = FetchFilesAsync());
+        _session.SendFilesCommand.Bind(_ => _ = SendFilesAsync());
         _session.ToggleFullscreenCommand.Bind(_ => _session.IsFullscreen = !_session.IsFullscreen);
         _session.DisconnectCommand.Bind(_ => _ = EndAsync(null, sendBye: true));
         _session.SendKeysCommand.Bind(p =>
@@ -503,11 +513,65 @@ public sealed class ViewerController : IAsyncDisposable, IAgentTarget
         _room.SendControl(new Control { T = "ping", Id = _clock.ElapsedMilliseconds }, _host);
     }
 
-    private async void Notify(string text)
+    // ── Файлы ──────────────────────────────────────────────────
+
+    private const string OldVersion = "Тот компьютер не ответил: там старая версия «Рядом». Пусть закроют и снова откроют программу";
+
+    /// <summary>Спросить человека и дождаться ответа того же типа. null — не ответил (старая версия).</summary>
+    private async Task<Control?> AskAsync(string type, int? parts = null)
+    {
+        if (_room is null || _host is null) return null;
+        var id = Interlocked.Increment(ref _adNext);
+        var done = new TaskCompletionSource<Control>(TaskCreationOptions.RunContinuationsAsynchronously);
+        _asks[id] = done;
+        try
+        {
+            _room.SendControl(new Control { T = type, Id = id, Parts = parts }, _host);
+            var finished = await Task.WhenAny(done.Task, Task.Delay(TimeSpan.FromSeconds(8)));
+            return finished == done.Task ? await done.Task : null;
+        }
+        finally
+        {
+            _asks.TryRemove(id, out _);
+        }
+    }
+
+    private async Task FetchFilesAsync()
+    {
+        var reply = await AskAsync("fileget");
+        if (_session is null) return;
+        if (reply is null) Notify(OldVersion, 8000);
+        else if (reply.Parts is not > 0) Notify("Там ничего не скопировано. Выделите файлы в Проводнике, нажмите Ctrl+C и повторите", 7000);
+        else Notify($"Принимаю: {reply.Text}…", 600_000);
+    }
+
+    private async Task SendFilesAsync()
+    {
+        if (_files is null) return;
+        var dialog = new Microsoft.Win32.OpenFileDialog { Multiselect = true, Title = "Отправить на тот компьютер" };
+        if (dialog.ShowDialog(Application.Current.MainWindow) != true || dialog.FileNames.Length == 0) return;
+        var paths = dialog.FileNames;
+        var reply = await AskAsync("fileput", paths.Length);
+        if (_session is null || _files is null) return;
+        if (reply is null)
+        {
+            Notify(OldVersion, 8000);
+            return;
+        }
+        Notify($"Отправляю: {FileTransfer.Describe(paths)}…", 600_000);
+        var sent = await _files.SendAsync(paths);
+        Notify(sent == paths.Length
+            ? "Отправлено. Там файлы в «Загрузках», папка «Рядом», и в буфере обмена"
+            : $"Отправлено {sent} из {paths.Length}: связь прервалась", 7000);
+    }
+
+    private void Notify(string text) => Notify(text, 2500);
+
+    private async void Notify(string text, int ms)
     {
         if (_session is null) return;
         _session.Notice = text;
-        await Task.Delay(2500);
+        await Task.Delay(ms);
         if (_session is not null && _session.Notice == text) _session.Notice = null;
     }
 
@@ -561,6 +625,8 @@ public sealed class ViewerController : IAsyncDisposable, IAgentTarget
         _keyboard = null;
         _clipboard?.Dispose();
         _clipboard = null;
+        _files?.Detach();
+        _files = null;
         if (_session is not null)
         {
             _session.PropertyChanged -= OnSessionChanged;

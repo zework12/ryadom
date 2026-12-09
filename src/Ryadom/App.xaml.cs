@@ -44,6 +44,12 @@ public partial class App : Application
             _ = Tests.VideoTest.RunAsync(e.Args[videoTest + 1]).ContinueWith(t => Dispatcher.BeginInvoke(() => Shutdown(t.IsFaulted ? 1 : 0)));
             return;
         }
+        if (e.Args.Contains("--filetest"))
+        {
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            _ = Tests.FileTest.RunAsync(e.Args).ContinueWith(t => Dispatcher.BeginInvoke(() => Shutdown(t.Result)));
+            return;
+        }
         if (e.Args.Contains("--selftest"))
         {
             ShutdownMode = ShutdownMode.OnExplicitShutdown;

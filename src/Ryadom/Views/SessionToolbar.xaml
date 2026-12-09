@@ -109,6 +109,42 @@
                     </Border>
                 </Grid>
             </Popup>
+
+            <ToggleButton x:Name="FilesToggle" Style="{StaticResource Btn.Tool}" Margin="8,0,0,0" ToolTip="Передать файлы между компьютерами">
+                <StackPanel Orientation="Horizontal">
+                    <t:IconView Data="{StaticResource Icon.Folder}" Width="16" Height="16" VerticalAlignment="Center" />
+                    <TextBlock x:Name="FilesLabel" Text="Файлы" Margin="8,0,0,1" VerticalAlignment="Center" />
+                    <t:IconView Data="{StaticResource Icon.ChevronDown}" Width="14" Height="14" Margin="6,1,-4,0" VerticalAlignment="Center"
+                                Foreground="{DynamicResource B.Text3}" />
+                </StackPanel>
+            </ToggleButton>
+            <Popup x:Name="FilesPopup" PlacementTarget="{Binding ElementName=FilesToggle}" Placement="Bottom" HorizontalOffset="-12"
+                   AllowsTransparency="True" StaysOpen="False" PopupAnimation="Fade" Focusable="False"
+                   IsOpen="{Binding IsChecked, ElementName=FilesToggle, Mode=TwoWay}">
+                <Grid x:Name="FilesMenu" Margin="12,4,12,20" MinWidth="300">
+                    <Border CornerRadius="10" Background="{DynamicResource B.Popup}">
+                        <Border.Effect>
+                            <DropShadowEffect Color="#000000" BlurRadius="16" ShadowDepth="4" Direction="270" Opacity="0.22" />
+                        </Border.Effect>
+                    </Border>
+                    <Border CornerRadius="10" Background="{DynamicResource B.Popup}" BorderBrush="{DynamicResource B.Border}" BorderThickness="1" Padding="4">
+                        <StackPanel>
+                            <Button Style="{StaticResource Btn.MenuItem}" Height="52" Command="{Binding FetchFilesCommand}" Click="OnFilesItemClick">
+                                <StackPanel Margin="0,2">
+                                    <TextBlock Text="Забрать скопированные" />
+                                    <TextBlock Text="Там выделите файлы и нажмите Ctrl+C" FontSize="12" Margin="0,2,0,0" Foreground="{DynamicResource B.Text3}" />
+                                </StackPanel>
+                            </Button>
+                            <Button Style="{StaticResource Btn.MenuItem}" Height="52" Command="{Binding SendFilesCommand}" Click="OnFilesItemClick">
+                                <StackPanel Margin="0,2">
+                                    <TextBlock Text="Отправить туда…" />
+                                    <TextBlock Text="Попадут в «Загрузки», папка «Рядом»" FontSize="12" Margin="0,2,0,0" Foreground="{DynamicResource B.Text3}" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Popup>
         </StackPanel>
 
         <!-- Справа: связь, во весь экран, отключиться -->

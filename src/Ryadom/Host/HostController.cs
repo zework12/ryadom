@@ -36,6 +36,7 @@ public sealed class HostController : IAsyncDisposable
     private readonly PillGuard _pillGuard = new();
     private readonly DispatcherTimer _pillTimer;
     private ClipboardSync? _clipboard;
+    private FileTransfer? _files;
     private ScreenFrameWindow? _frame;
     private ControlPillWindow? _pill;
     private MonitorDesc? _monitor;
@@ -153,6 +154,7 @@ public sealed class HostController : IAsyncDisposable
         _clock.Start();
         _room.SendControl(new Control { T = "accept", Name = Environment.MachineName }, _active);
         _clipboard = new ClipboardSync(text => _room?.SendControl(new Control { T = "clip", Text = text }, _active));
+        _files = new FileTransfer(_room, () => _active, (_, _) => { });
         Log.Info("Помощь разрешена");
         await RestartCaptureAsync();
     }
@@ -179,6 +181,8 @@ public sealed class HostController : IAsyncDisposable
         _cursor = null;
         _clipboard?.Dispose();
         _clipboard = null;
+        _files?.Detach();
+        _files = null;
         await StopCaptureAsync();
         CloseOverlays();
         if (!_disposed) _vm.State = HostState.Waiting;
@@ -248,6 +252,19 @@ public sealed class HostController : IAsyncDisposable
             case "job" when from == _active && message.Id is { } jobId && message.Text is not null:
                 var request = message.Text;
                 _ = Task.Run(() => SendChunked(from, jobId, RemoteJobs.Handle(request)));
+                break;
+            case "fileget" when from == _active && message.Id is { } getId:
+                // Помощник забирает то, что здесь скопировано в Проводнике.
+                var copied = FileTransfer.ClipboardFiles();
+                _room?.SendControl(new Control { T = "fileget", Id = getId, Parts = copied.Count, Text = copied.Count > 0 ? FileTransfer.Describe(copied) : null }, from);
+                if (copied.Count > 0 && _files is { } outgoing)
+                {
+                    Log.Info($"Помощник забирает файлы: {copied.Count}");
+                    _ = outgoing.SendAsync(copied);
+                }
+                break;
+            case "fileput" when from == _active && message.Id is { } putId:
+                _room?.SendControl(new Control { T = "fileput", Id = putId }, from);
                 break;
             case "bye" when from == _active:
                 _ = StopHelpAsync(sendBye: false);

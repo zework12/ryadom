@@ -14,6 +14,8 @@ public static class Protocol
 {
     public const string InputTopic = "i";
     public const string ControlTopic = "c";
+    /// <summary>Файлы — потоком LiveKit (не пакетами), с атрибутами партии: batch, index, count.</summary>
+    public const string FileTopic = "f";
 
     // ── Ввод ───────────────────────────────────────────────────
 
@@ -125,7 +127,9 @@ public static class Protocol
 /// monitors (человек → помощник: Monitors, Monitor — какой показан),
 /// ping / pong (Id, замер задержки), clip (Text — буфер обмена), keys (Combo — сочетание),
 /// cursor (человек → помощник: форма курсора Id, W×H, точка Hx/Hy, Text — BGRA в base64),
-/// locks (помощник → человек: Caps, Num — как горят у помощника).
+/// locks (помощник → человек: Caps, Num — как горят у помощника),
+/// fileget (помощник → человек: Id; ответ fileget с Parts — сколько файлов скопировано там и уже едет),
+/// fileput (помощник → человек: Id, Parts — сейчас придут файлы; ответ fileput — готов принять).
 /// </summary>
 public sealed class Control
 {

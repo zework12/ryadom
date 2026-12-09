@@ -82,6 +82,7 @@ public static class PreviewRenderer
         Save(dir, "27-session-list-quality", SessionScene(Session(), 1366, 728, open: "QualityCombo"));
         Save(dir, "27-session-list-monitor", SessionScene(Session(), 1366, 728, open: "MonitorCombo"));
         Save(dir, "28-session-keys-menu", SessionScene(Session(), 1366, 728, open: "KeysMenu"));
+        Save(dir, "28-session-files-menu", SessionScene(Session(), 1366, 728, open: "FilesMenu"));
 
         // ── Установщик ──
         Save(dir, "50-setup-install", Shell(Setup(SetupState.Choose), 960, 640));
@@ -235,7 +236,7 @@ public static class PreviewRenderer
             }
             else
             {
-                anchor = toolbar.FindName("KeysToggle") as FrameworkElement;
+                anchor = toolbar.FindName(open.Replace("Menu", "Toggle")) as FrameworkElement;
                 drop = target;
             }
             if (anchor is not null && drop is not null)

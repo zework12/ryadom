@@ -306,4 +306,10 @@ public sealed class SessionViewModel : Observable
     /// <summary>Отправить сочетание клавиш. Параметр — строка: "taskmgr" (Ctrl+Shift+Esc),
     /// "run" (Win+R), "win" (Win), "alttab" (Alt+Tab), "lang" (смена раскладки Alt+Shift).</summary>
     public RelayCommand SendKeysCommand { get; } = new();
+
+    /// <summary>Забрать файлы, скопированные на том компьютере (Ctrl+C в Проводнике).</summary>
+    public RelayCommand FetchFilesCommand { get; } = new();
+
+    /// <summary>Выбрать у себя файлы и отправить на тот компьютер.</summary>
+    public RelayCommand SendFilesCommand { get; } = new();
 }

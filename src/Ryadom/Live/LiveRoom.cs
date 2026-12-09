@@ -74,6 +74,8 @@ public sealed class LiveRoom : IAsyncDisposable
                     Dynacast = false,
                     JoinRetries = 3,
                     ConnectTimeoutMs = 8000,
+                    // Файлы между компьютерами — любого размера.
+                    DataStream = new RoomDataStreamOptions { MaxPayloadByteLength = 64UL << 30 },
                 },
             },
         });
@@ -123,6 +125,51 @@ public sealed class LiveRoom : IAsyncDisposable
 
     public void SendControl(Control message, string? to = null) =>
         Send(Protocol.EncodeControl(message), Protocol.ControlTopic, reliable: true, to);
+
+    // ── Файлы ──────────────────────────────────────────────────
+
+    /// <summary>Пришёл файл. Подписчик обязан либо сохранить его (SaveAsync), либо отказаться (Dispose).</summary>
+    public event Action<string, IncomingFile>? FileReceived;
+
+    /// <summary>Отправить файл потоком; возвращается, когда ушёл весь.</summary>
+    public async Task SendFileAsync(string path, string name, string to, IReadOnlyDictionary<string, string> attributes, CancellationToken ct = default)
+    {
+        if (_disposed) throw new InvalidOperationException("Связи уже нет");
+        var options = new StreamByteOptions
+        {
+            Topic = Protocol.FileTopic,
+            Name = name,
+            MimeType = "application/octet-stream",
+            TotalLength = (ulong)new FileInfo(path).Length,
+        };
+        options.DestinationIdentities.Add(to);
+        foreach (var (key, value) in attributes) options.Attributes[key] = value;
+        var asyncId = FfiClient.NextAsyncId();
+        var answer = FfiClient.Expect(asyncId, TimeSpan.FromHours(6), ct);
+        FfiClient.Request(new FfiRequest
+        {
+            SendFile = new StreamSendFileRequest { LocalParticipantHandle = _local.Id, Options = options, FilePath = path, RequestAsyncId = asyncId },
+        });
+        var reply = (await answer).SendFile;
+        if (reply.ResultCase == StreamSendFileCallback.ResultOneofCase.Error)
+            throw new IOException(reply.Error.Description);
+    }
+
+    private void OnByteStream(ByteStreamOpened opened)
+    {
+        var file = new IncomingFile(opened.Reader.Handle.Id, opened.Reader.Info);
+        if (file.Topic != Protocol.FileTopic || FileReceived is null)
+        {
+            file.Dispose();
+            return;
+        }
+        try { FileReceived.Invoke(opened.ParticipantIdentity, file); }
+        catch (Exception error)
+        {
+            Log.Error("Приём файла", error);
+            file.Dispose();
+        }
+    }
 
     // ── Свой экран ─────────────────────────────────────────────
 
@@ -251,6 +298,9 @@ public sealed class LiveRoom : IAsyncDisposable
             case RoomEvent.MessageOneofCase.DataPacketReceived:
                 OnData(ev.DataPacketReceived);
                 break;
+            case RoomEvent.MessageOneofCase.ByteStreamOpened:
+                OnByteStream(ev.ByteStreamOpened);
+                break;
             case RoomEvent.MessageOneofCase.ConnectionQualityChanged
                 when ev.ConnectionQualityChanged.ParticipantIdentity == LocalIdentity:
                 QualityChanged?.Invoke(ev.ConnectionQualityChanged.Quality);
@@ -352,6 +402,62 @@ public sealed class LiveRoom : IAsyncDisposable
         foreach (var key in _videoStreams.Keys.ToList()) CloseStream(key);
         _local.Dispose();
         _room.Dispose();
+    }
+}
+
+/// <summary>Входящий файл: пока его не сохранили, он только объявлен.</summary>
+public sealed class IncomingFile : IDisposable
+{
+    private readonly FfiHandle _reader;
+    private int _used;
+
+    internal IncomingFile(ulong reader, ByteStreamInfo info)
+    {
+        _reader = new FfiHandle(reader);
+        Name = info.Name;
+        Topic = info.Topic;
+        Length = info.HasTotalLength ? (long)info.TotalLength : -1;
+        Attributes = new Dictionary<string, string>(info.Attributes);
+    }
+
+    public string Name { get; }
+    public string Topic { get; }
+    /// <summary>Размер в байтах; -1 — неизвестен.</summary>
+    public long Length { get; }
+    public IReadOnlyDictionary<string, string> Attributes { get; }
+
+    /// <summary>Дождаться файла целиком и записать в папку под этим именем. Возвращает путь.</summary>
+    public async Task<string> SaveAsync(string directory, string name)
+    {
+        if (Interlocked.Exchange(ref _used, 1) != 0) throw new InvalidOperationException("Файл уже принят");
+        try
+        {
+            var asyncId = FfiClient.NextAsyncId();
+            var answer = FfiClient.Expect(asyncId, TimeSpan.FromHours(6));
+            FfiClient.Request(new FfiRequest
+            {
+                ByteWriteToFile = new ByteStreamReaderWriteToFileRequest
+                {
+                    ReaderHandle = _reader.Id,
+                    RequestAsyncId = asyncId,
+                    Directory = directory,
+                    NameOverride = name,
+                },
+            });
+            var reply = (await answer).ByteStreamReaderWriteToFile;
+            if (reply.ResultCase == ByteStreamReaderWriteToFileCallback.ResultOneofCase.Error)
+                throw new IOException(reply.Error.Description);
+            return reply.FilePath;
+        }
+        finally
+        {
+            _reader.Dispose();
+        }
+    }
+
+    public void Dispose()
+    {
+        if (Interlocked.Exchange(ref _used, 1) == 0) _reader.Dispose();
     }
 }
 
